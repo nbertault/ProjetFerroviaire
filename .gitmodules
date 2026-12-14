@@ -1,0 +1,12 @@
+[submodule "cartographie-lib"]
+	path = cartographie-lib
+	url = https://github.com/nbertault/cartographie-lib.git
+	branch = master
+[submodule "gestion-app"]
+	path = gestion-app
+	url = https://github.com/nbertault/gestion-app.git
+	branch = master
+[submodule "usager-app"]
+	path = usager-app
+	url = https://github.com/nbertault/usager-app.git
+	branch = master

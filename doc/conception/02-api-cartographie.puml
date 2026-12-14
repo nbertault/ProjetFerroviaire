@@ -1,0 +1,85 @@
+@startuml 02-api-cartographie
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+
+title Travail 2 - API de la bibliothèque cartographie-lib
+
+package "cartographie-lib\n(fr.cours.info.tp.ferroviaire.cartographie)" as lib {
+
+  package "api" {
+    interface CartographieService {
+      + listerGares() : List<Gare>
+      + consulterGare(id : Long) : Gare
+      + ajouterGare(nom : String, nombreQuais : int) : Gare
+      + modifierGare(id : Long, nom : String, nombreQuais : int) : Gare
+      + supprimerGare(id : Long) : void
+      + ajouterQuai(gareId : Long, numero : int) : Quai
+      + supprimerQuai(gareId : Long, numero : int) : void
+      + listerCheminsDeFer() : List<CheminDeFer>
+      + creerCheminDeFer(departId : Long, arriveeId : Long, distance : double, nombreVoies : int) : CheminDeFer
+      + supprimerCheminDeFer(id : Long) : void
+      + ajouterVoie(cheminId : Long, numero : int, vitesseMax : int, sens : Sens) : Voie
+      + associerCheminDeFerGare(cheminId : Long, gareId : Long) : void
+      + calculerDistance(departId : Long, arriveeId : Long) : double
+    }
+  }
+
+  package "impl" {
+    class CartographieServiceImpl {
+      - reseau : Reseau
+      - gares : Map<Long, Gare>
+      - cheminsDeFer : Map<Long, CheminDeFer>
+    }
+  }
+
+  package "exceptions" {
+    class CartographieException
+    class GareInconnueException
+    class CheminDeFerInconnuException
+    class ReseauNonConnexeException
+  }
+
+  package "models" {
+    class Gare
+    class Quai
+    class CheminDeFer
+    class Voie
+    enum Sens
+    class Reseau
+  }
+}
+
+CartographieServiceImpl ..|> CartographieService : implémente
+CartographieServiceImpl --> Reseau : utilise
+CartographieServiceImpl ..> Gare
+CartographieServiceImpl ..> CheminDeFer
+CartographieServiceImpl ..> Voie
+CartographieService ..> Gare
+CartographieService ..> CheminDeFer
+CartographieService ..> Voie
+CartographieService ..> Sens
+CartographieException <|-- GareInconnueException
+CartographieException <|-- CheminDeFerInconnuException
+CartographieException <|-- ReseauNonConnexeException
+
+note right of CartographieService
+  Contrat public de la bibliothèque.
+  C'est la seule surface utilisée par
+  l'application Gestionnaire (module trajets).
+  Aucun type de persistance n'y apparaît :
+  la bibliothèque reste indépendante de Spring,
+  de JPA et de l'application appelante.
+end note
+
+note bottom of CartographieServiceImpl
+  calculerDistance et cheminLePlusCourt
+  s'appuient sur un parcours de graphe
+  (Dijkstra) dont les sommets sont les gares
+  et les arêtes les chemins de fer pondérés
+  par leur distance.
+end note
+
+@enduml

@@ -1,0 +1,71 @@
+@startuml 04-mvc-usager
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+
+title Travail 1 - application Usager : composants MVC et appel REST
+
+package "Navigateur" {
+  class "Vues Thymeleaf" as Vues <<template>> {
+    ihm_recherche.html
+    ihm_reservation.html
+  }
+}
+
+package "Application Usager (serveur)" {
+
+  package "ihm (Vue)" {
+    class UsagerViewController <<Controller>>
+  }
+
+  package "services" {
+    class RechercheService <<Service>>
+    class ReservationService <<Service>>
+  }
+
+  package "client" {
+    class GestionnaireClient <<Client REST>>
+  }
+
+  package "dto" {
+    class TrainDTO
+    class TrajetDTO
+    class ReservationDTO
+  }
+
+  class App <<SpringBootApplication>>
+}
+
+cloud "Application Gestionnaire" as Gestionnaire {
+  interface "API REST" as Api <<OpenAPI>>
+}
+
+Vues --> UsagerViewController : requête HTTP
+UsagerViewController --> RechercheService
+UsagerViewController --> ReservationService
+UsagerViewController ..> Vues : modèle + vue
+
+RechercheService --> GestionnaireClient
+ReservationService --> GestionnaireClient
+GestionnaireClient ..> Api : HTTP / JSON
+GestionnaireClient --> TrainDTO
+GestionnaireClient --> TrajetDTO
+GestionnaireClient --> ReservationDTO
+
+note right of GestionnaireClient
+  RestClient / RestTemplate de Spring.
+  GET  /train/consulter?matricule=...
+  GET  /trajets?gareDepart=&gareArrivee=
+  POST /reservations
+  DELETE /reservations/{id}
+end note
+
+note bottom of RechercheService
+  L'application Usager ne contient
+  aucune donnée métier : elle ne fait
+  que consommer l'API du Gestionnaire.
+end note
+
+@enduml

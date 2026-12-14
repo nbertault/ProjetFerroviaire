@@ -1,0 +1,1439 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API ferroviaire",
+    "description": "API REST entre l'application Usager et l'application Gestionnaire du reseau ferroviaire. L'application Gestionnaire expose les operations de cartographie (gares, chemins de fer, voies), de gestion du parc de trains et de gestion des trajets. L'application Usager consomme les operations de consultation et de reservation.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "BERTAULT Nolhan",
+      "email": "nolhan.bertault.etu@univ-lemans.fr"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Serveur applicatif local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "cartographie",
+      "description": "Gestion des gares, des quais et du reseau (chemins de fer, voies)"
+    },
+    {
+      "name": "train",
+      "description": "Gestion du parc de trains et de leurs wagons"
+    },
+    {
+      "name": "trajet",
+      "description": "Gestion et recherche des trajets"
+    },
+    {
+      "name": "reservation",
+      "description": "Reservations des usagers"
+    },
+    {
+      "name": "usager",
+      "description": "Comptes des usagers"
+    }
+  ],
+  "paths": {
+    "/gares": {
+      "get": {
+        "tags": ["cartographie"],
+        "operationId": "listerGares",
+        "summary": "Lister les gares du reseau",
+        "responses": {
+          "200": {
+            "description": "Liste des gares",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Gare" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["cartographie"],
+        "operationId": "creerGare",
+        "summary": "Ajouter une gare avec ses quais",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GareCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Gare creee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "400": {
+            "description": "Requete invalide",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gares/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant de la gare",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "get": {
+        "tags": ["cartographie"],
+        "operationId": "consulterGare",
+        "summary": "Consulter une gare",
+        "responses": {
+          "200": {
+            "description": "Gare trouvee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "404": {
+            "description": "Gare inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["cartographie"],
+        "operationId": "modifierGare",
+        "summary": "Modifier une gare",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GareCreation" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Gare modifiee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Gare" }
+              }
+            }
+          },
+          "404": {
+            "description": "Gare inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["cartographie"],
+        "operationId": "supprimerGare",
+        "summary": "Supprimer une gare",
+        "responses": {
+          "204": { "description": "Gare supprimee" },
+          "404": {
+            "description": "Gare inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gares/{id}/quais": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant de la gare",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "post": {
+        "tags": ["cartographie"],
+        "operationId": "ajouterQuai",
+        "summary": "Ajouter un quai a une gare",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Quai" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Quai ajoute",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Quai" }
+              }
+            }
+          },
+          "404": {
+            "description": "Gare inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gares/{id}/quais/{numero}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant de la gare",
+          "schema": { "type": "integer", "format": "int64" }
+        },
+        {
+          "name": "numero",
+          "in": "path",
+          "required": true,
+          "description": "Numero du quai",
+          "schema": { "type": "integer", "format": "int32" }
+        }
+      ],
+      "delete": {
+        "tags": ["cartographie"],
+        "operationId": "supprimerQuai",
+        "summary": "Supprimer un quai d'une gare",
+        "responses": {
+          "204": { "description": "Quai supprime" },
+          "404": {
+            "description": "Gare ou quai inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chemins-de-fer": {
+      "get": {
+        "tags": ["cartographie"],
+        "operationId": "listerCheminsDeFer",
+        "summary": "Lister les chemins de fer du reseau",
+        "responses": {
+          "200": {
+            "description": "Liste des chemins de fer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CheminDeFer" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["cartographie"],
+        "operationId": "creerCheminDeFer",
+        "summary": "Creer un chemin de fer entre deux gares",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CheminDeFerCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Chemin de fer cree",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CheminDeFer" }
+              }
+            }
+          },
+          "400": {
+            "description": "Requete invalide",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chemins-de-fer/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du chemin de fer",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "get": {
+        "tags": ["cartographie"],
+        "operationId": "consulterCheminDeFer",
+        "summary": "Consulter un chemin de fer",
+        "responses": {
+          "200": {
+            "description": "Chemin de fer trouve",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CheminDeFer" }
+              }
+            }
+          },
+          "404": {
+            "description": "Chemin de fer inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["cartographie"],
+        "operationId": "modifierCheminDeFer",
+        "summary": "Modifier un chemin de fer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CheminDeFerCreation" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chemin de fer modifie",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CheminDeFer" }
+              }
+            }
+          },
+          "404": {
+            "description": "Chemin de fer inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["cartographie"],
+        "operationId": "supprimerCheminDeFer",
+        "summary": "Supprimer un chemin de fer",
+        "responses": {
+          "204": { "description": "Chemin de fer supprime" },
+          "404": {
+            "description": "Chemin de fer inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chemins-de-fer/{id}/voies": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du chemin de fer",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "post": {
+        "tags": ["cartographie"],
+        "operationId": "ajouterVoie",
+        "summary": "Ajouter une voie a un chemin de fer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Voie" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Voie ajoutee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Voie" }
+              }
+            }
+          },
+          "404": {
+            "description": "Chemin de fer inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chemins-de-fer/{id}/voies/{numero}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du chemin de fer",
+          "schema": { "type": "integer", "format": "int64" }
+        },
+        {
+          "name": "numero",
+          "in": "path",
+          "required": true,
+          "description": "Numero de la voie",
+          "schema": { "type": "integer", "format": "int32" }
+        }
+      ],
+      "delete": {
+        "tags": ["cartographie"],
+        "operationId": "supprimerVoie",
+        "summary": "Supprimer une voie d'un chemin de fer",
+        "responses": {
+          "204": { "description": "Voie supprimee" },
+          "404": {
+            "description": "Chemin de fer ou voie inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distance": {
+      "get": {
+        "tags": ["cartographie"],
+        "operationId": "calculerDistance",
+        "summary": "Calculer la distance entre deux gares",
+        "description": "Somme des distances du plus court chemin entre la gare de depart et la gare d'arrivee.",
+        "parameters": [
+          {
+            "name": "gareDepart",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant de la gare de depart",
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "gareArrivee",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant de la gare d'arrivee",
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Distance calculee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Distance" }
+              }
+            }
+          },
+          "404": {
+            "description": "Gare inconnue ou aucune liaison",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/train/consulter": {
+      "get": {
+        "tags": ["train"],
+        "operationId": "consulterTrain",
+        "summary": "Consulter un train par son matricule",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "query",
+            "required": true,
+            "description": "Matricule du train",
+            "schema": { "type": "string" },
+            "example": "1234"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Train trouve",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains": {
+      "get": {
+        "tags": ["train"],
+        "operationId": "listerTrains",
+        "summary": "Lister le parc de trains",
+        "responses": {
+          "200": {
+            "description": "Liste des trains",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Train" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["train"],
+        "operationId": "creerTrain",
+        "summary": "Ajouter un train au parc",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TrainCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Train cree",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "400": {
+            "description": "Requete invalide",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains/{matricule}": {
+      "parameters": [
+        {
+          "name": "matricule",
+          "in": "path",
+          "required": true,
+          "description": "Matricule du train",
+          "schema": { "type": "string" }
+        }
+      ],
+      "put": {
+        "tags": ["train"],
+        "operationId": "modifierTrain",
+        "summary": "Modifier un train",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TrainCreation" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Train modifie",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Train" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["train"],
+        "operationId": "supprimerTrain",
+        "summary": "Retirer un train du parc",
+        "responses": {
+          "204": { "description": "Train supprime" },
+          "404": {
+            "description": "Train inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains/{matricule}/wagons": {
+      "parameters": [
+        {
+          "name": "matricule",
+          "in": "path",
+          "required": true,
+          "description": "Matricule du train",
+          "schema": { "type": "string" }
+        }
+      ],
+      "post": {
+        "tags": ["train"],
+        "operationId": "ajouterWagon",
+        "summary": "Ajouter un wagon a un train",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Wagon" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Wagon ajoute",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Wagon" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains/{matricule}/wagons/{numero}": {
+      "parameters": [
+        {
+          "name": "matricule",
+          "in": "path",
+          "required": true,
+          "description": "Matricule du train",
+          "schema": { "type": "string" }
+        },
+        {
+          "name": "numero",
+          "in": "path",
+          "required": true,
+          "description": "Numero du wagon",
+          "schema": { "type": "integer", "format": "int32" }
+        }
+      ],
+      "delete": {
+        "tags": ["train"],
+        "operationId": "supprimerWagon",
+        "summary": "Retirer un wagon d'un train",
+        "responses": {
+          "204": { "description": "Wagon supprime" },
+          "404": {
+            "description": "Train ou wagon inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajets": {
+      "get": {
+        "tags": ["trajet"],
+        "operationId": "chercherTrajets",
+        "summary": "Chercher les trajets correspondant a une demande",
+        "parameters": [
+          {
+            "name": "gareDepart",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant de la gare de depart",
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "gareArrivee",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant de la gare d'arrivee",
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "heureDepart",
+            "in": "query",
+            "required": false,
+            "description": "Heure de depart souhaitee (incluse dans le trajet)",
+            "schema": { "type": "string", "format": "date-time" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trajets correspondants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Trajet" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["trajet"],
+        "operationId": "creerTrajet",
+        "summary": "Creer un trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TrajetCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Trajet cree",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "400": {
+            "description": "Requete invalide",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajets/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du trajet",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "get": {
+        "tags": ["trajet"],
+        "operationId": "consulterTrajet",
+        "summary": "Consulter un trajet",
+        "responses": {
+          "200": {
+            "description": "Trajet trouve",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "404": {
+            "description": "Trajet inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["trajet"],
+        "operationId": "modifierTrajet",
+        "summary": "Modifier un trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TrajetCreation" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trajet modifie",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "404": {
+            "description": "Trajet inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["trajet"],
+        "operationId": "supprimerTrajet",
+        "summary": "Supprimer un trajet",
+        "responses": {
+          "204": { "description": "Trajet supprime" },
+          "404": {
+            "description": "Trajet inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajets/{id}/train": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du trajet",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "post": {
+        "tags": ["trajet"],
+        "operationId": "associerTrainAuTrajet",
+        "summary": "Associer un train a un trajet",
+        "parameters": [
+          {
+            "name": "matricule",
+            "in": "query",
+            "required": true,
+            "description": "Matricule du train a associer",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Train associe",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "404": {
+            "description": "Trajet ou train inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajets/{id}/arrets": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant du trajet",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "post": {
+        "tags": ["trajet"],
+        "operationId": "ajouterArret",
+        "summary": "Ajouter une gare etape au trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ArretCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Arret ajoute",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Trajet" }
+              }
+            }
+          },
+          "404": {
+            "description": "Trajet ou gare inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations": {
+      "get": {
+        "tags": ["reservation"],
+        "operationId": "listerReservations",
+        "summary": "Lister les reservations d'un usager",
+        "parameters": [
+          {
+            "name": "usagerId",
+            "in": "query",
+            "required": true,
+            "description": "Identifiant de l'usager",
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservations de l'usager",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Reservation" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["reservation"],
+        "operationId": "reserverTrajet",
+        "summary": "Reserver une place sur un trajet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReservationCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reservation enregistree",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reservation" }
+              }
+            }
+          },
+          "409": {
+            "description": "Plus de place disponible",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant de la reservation",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "get": {
+        "tags": ["reservation"],
+        "operationId": "consulterReservation",
+        "summary": "Consulter une reservation",
+        "responses": {
+          "200": {
+            "description": "Reservation trouvee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reservation" }
+              }
+            }
+          },
+          "404": {
+            "description": "Reservation inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["reservation"],
+        "operationId": "annulerReservation",
+        "summary": "Annuler une reservation",
+        "responses": {
+          "204": { "description": "Reservation annulee" },
+          "404": {
+            "description": "Reservation inconnue",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usagers": {
+      "post": {
+        "tags": ["usager"],
+        "operationId": "creerUsager",
+        "summary": "Creer un compte usager",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UsagerCreation" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usager cree",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Usager" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usagers/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identifiant de l'usager",
+          "schema": { "type": "integer", "format": "int64" }
+        }
+      ],
+      "get": {
+        "tags": ["usager"],
+        "operationId": "consulterUsager",
+        "summary": "Consulter un compte usager",
+        "responses": {
+          "200": {
+            "description": "Usager trouve",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Usager" }
+              }
+            }
+          },
+          "404": {
+            "description": "Usager inconnu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erreur" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Gare": {
+        "type": "object",
+        "description": "Gare du reseau ferroviaire",
+        "required": ["nom", "nombreQuais"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Identifiant technique"
+          },
+          "nom": {
+            "type": "string",
+            "description": "Nom de la gare",
+            "example": "Le Mans"
+          },
+          "nombreQuais": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Nombre de quais de la gare",
+            "example": 2
+          },
+          "quais": {
+            "type": "array",
+            "readOnly": true,
+            "description": "Quais de la gare",
+            "items": { "$ref": "#/components/schemas/Quai" }
+          }
+        }
+      },
+      "GareCreation": {
+        "type": "object",
+        "description": "Donnees de creation ou de modification d'une gare",
+        "required": ["nom", "nombreQuais"],
+        "properties": {
+          "nom": { "type": "string", "example": "Le Mans" },
+          "nombreQuais": { "type": "integer", "format": "int32", "minimum": 1, "example": 1 }
+        }
+      },
+      "Quai": {
+        "type": "object",
+        "description": "Quai d'une gare",
+        "required": ["numero"],
+        "properties": {
+          "numero": { "type": "integer", "format": "int32", "minimum": 1, "example": 1 }
+        }
+      },
+      "CheminDeFer": {
+        "type": "object",
+        "description": "Chemin de fer reliant deux gares, compose d'une ou plusieurs voies",
+        "required": ["distance"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          },
+          "distance": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "description": "Distance en kilometres",
+            "example": 12.5
+          },
+          "gareDepart": { "$ref": "#/components/schemas/Gare" },
+          "gareArrivee": { "$ref": "#/components/schemas/Gare" },
+          "voies": {
+            "type": "array",
+            "description": "Voies du chemin de fer",
+            "items": { "$ref": "#/components/schemas/Voie" }
+          }
+        }
+      },
+      "CheminDeFerCreation": {
+        "type": "object",
+        "description": "Donnees de creation ou de modification d'un chemin de fer",
+        "required": ["gareDepartId", "gareArriveeId", "distance", "nombreVoies"],
+        "properties": {
+          "gareDepartId": { "type": "integer", "format": "int64", "example": 1 },
+          "gareArriveeId": { "type": "integer", "format": "int64", "example": 2 },
+          "distance": { "type": "number", "format": "double", "minimum": 0, "example": 12.5 },
+          "nombreVoies": { "type": "integer", "format": "int32", "minimum": 1, "example": 2 }
+        }
+      },
+      "Voie": {
+        "type": "object",
+        "description": "Voie d'un chemin de fer, parcourue dans un seul sens",
+        "required": ["numero", "vitesseMax", "sens"],
+        "properties": {
+          "numero": { "type": "integer", "format": "int32", "minimum": 1, "example": 1 },
+          "vitesseMax": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Vitesse maximale autorisee en km/h",
+            "example": 160
+          },
+          "sens": { "$ref": "#/components/schemas/Sens" }
+        }
+      },
+      "Sens": {
+        "type": "string",
+        "description": "Sens de circulation d'une voie",
+        "enum": ["ALLER", "RETOUR"]
+      },
+      "Train": {
+        "type": "object",
+        "description": "Train du parc ferroviaire",
+        "required": ["matricule", "type"],
+        "properties": {
+          "matricule": {
+            "type": "string",
+            "description": "Matricule du train",
+            "example": "1234"
+          },
+          "type": { "$ref": "#/components/schemas/TypeTrain" },
+          "vitesseMax": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Vitesse maximale du train en km/h",
+            "example": 320
+          },
+          "wagons": {
+            "type": "array",
+            "description": "Wagons du train",
+            "items": { "$ref": "#/components/schemas/Wagon" }
+          }
+        }
+      },
+      "TrainCreation": {
+        "type": "object",
+        "description": "Donnees de creation ou de modification d'un train",
+        "required": ["matricule", "type"],
+        "properties": {
+          "matricule": { "type": "string", "example": "1234" },
+          "type": { "$ref": "#/components/schemas/TypeTrain" },
+          "vitesseMax": { "type": "integer", "format": "int32", "minimum": 1, "example": 320 }
+        }
+      },
+      "TypeTrain": {
+        "type": "string",
+        "description": "Type de train",
+        "enum": ["TER", "TGV"]
+      },
+      "Wagon": {
+        "type": "object",
+        "description": "Wagon d'un train",
+        "required": ["numero"],
+        "properties": {
+          "numero": { "type": "integer", "format": "int32", "minimum": 1, "example": 1 },
+          "places": {
+            "type": "array",
+            "description": "Places du wagon",
+            "items": { "$ref": "#/components/schemas/Place" }
+          }
+        }
+      },
+      "Place": {
+        "type": "object",
+        "description": "Place assise d'un wagon",
+        "required": ["numero", "position"],
+        "properties": {
+          "numero": { "type": "integer", "format": "int32", "minimum": 1, "example": 12 },
+          "position": { "$ref": "#/components/schemas/PositionPlace" }
+        }
+      },
+      "PositionPlace": {
+        "type": "string",
+        "description": "Emplacement de la place dans le wagon",
+        "enum": ["FENETRE", "COULOIR"]
+      },
+      "Trajet": {
+        "type": "object",
+        "description": "Trajet effectue par un train sur le reseau",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "gareDepart": { "$ref": "#/components/schemas/Gare" },
+          "gareArrivee": { "$ref": "#/components/schemas/Gare" },
+          "heureDepart": { "type": "string", "format": "date-time" },
+          "duree": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Duree du trajet en minutes",
+            "example": 95
+          },
+          "distance": {
+            "type": "number",
+            "format": "double",
+            "description": "Distance du trajet en kilometres"
+          },
+          "train": { "$ref": "#/components/schemas/Train" },
+          "arrets": {
+            "type": "array",
+            "description": "Gares etapes du trajet, dans l'ordre de parcours",
+            "items": { "$ref": "#/components/schemas/Arret" }
+          }
+        }
+      },
+      "TrajetCreation": {
+        "type": "object",
+        "description": "Donnees de creation ou de modification d'un trajet",
+        "required": ["gareDepartId", "gareArriveeId", "heureDepart", "matricule"],
+        "properties": {
+          "gareDepartId": { "type": "integer", "format": "int64", "example": 3 },
+          "gareArriveeId": { "type": "integer", "format": "int64", "example": 1 },
+          "heureDepart": { "type": "string", "format": "date-time" },
+          "matricule": { "type": "string", "example": "1234" }
+        }
+      },
+      "Arret": {
+        "type": "object",
+        "description": "Arret d'un trajet dans une gare",
+        "required": ["gare", "quai", "heurePassage"],
+        "properties": {
+          "gare": { "$ref": "#/components/schemas/Gare" },
+          "quai": { "type": "integer", "format": "int32", "minimum": 1 },
+          "heurePassage": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ArretCreation": {
+        "type": "object",
+        "description": "Donnees d'ajout d'un arret a un trajet",
+        "required": ["gareId", "quai", "heurePassage"],
+        "properties": {
+          "gareId": { "type": "integer", "format": "int64", "example": 2 },
+          "quai": { "type": "integer", "format": "int32", "minimum": 1, "example": 1 },
+          "heurePassage": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "Reservation d'une place par un usager",
+        "required": ["usagerId", "trajetId", "gareDepart", "gareArrivee"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "usagerId": { "type": "integer", "format": "int64" },
+          "trajetId": { "type": "integer", "format": "int64" },
+          "gareDepart": { "$ref": "#/components/schemas/Gare" },
+          "gareArrivee": { "$ref": "#/components/schemas/Gare" },
+          "heureDepart": { "type": "string", "format": "date-time" },
+          "place": { "$ref": "#/components/schemas/Place" },
+          "statut": {
+            "type": "string",
+            "enum": ["CONFIRMEE", "ANNULEE"]
+          }
+        }
+      },
+      "ReservationCreation": {
+        "type": "object",
+        "description": "Donnees de reservation",
+        "required": ["usagerId", "trajetId", "gareDepartId", "gareArriveeId"],
+        "properties": {
+          "usagerId": { "type": "integer", "format": "int64", "example": 1 },
+          "trajetId": { "type": "integer", "format": "int64", "example": 1 },
+          "gareDepartId": { "type": "integer", "format": "int64", "example": 3 },
+          "gareArriveeId": { "type": "integer", "format": "int64", "example": 2 },
+          "position": { "$ref": "#/components/schemas/PositionPlace" }
+        }
+      },
+      "Usager": {
+        "type": "object",
+        "description": "Compte d'un usager",
+        "required": ["nom", "prenom", "email"],
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "readOnly": true },
+          "nom": { "type": "string", "example": "BERTAULT" },
+          "prenom": { "type": "string", "example": "Nolhan" },
+          "email": { "type": "string", "format": "email", "example": "nolhan.bertault.etu@univ-lemans.fr" }
+        }
+      },
+      "UsagerCreation": {
+        "type": "object",
+        "description": "Donnees de creation d'un compte usager",
+        "required": ["nom", "prenom", "email"],
+        "properties": {
+          "nom": { "type": "string" },
+          "prenom": { "type": "string" },
+          "email": { "type": "string", "format": "email" }
+        }
+      },
+      "Distance": {
+        "type": "object",
+        "description": "Distance calculee entre deux gares",
+        "required": ["gareDepart", "gareArrivee", "distance"],
+        "properties": {
+          "gareDepart": { "$ref": "#/components/schemas/Gare" },
+          "gareArrivee": { "$ref": "#/components/schemas/Gare" },
+          "distance": {
+            "type": "number",
+            "format": "double",
+            "description": "Distance en kilometres",
+            "example": 25.0
+          }
+        }
+      },
+      "Erreur": {
+        "type": "object",
+        "description": "Erreur renvoyee par l'API",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "example": "GARE_INCONNUE" },
+          "message": { "type": "string", "example": "Aucune gare avec l'identifiant 42" }
+        }
+      }
+    }
+  }
+}

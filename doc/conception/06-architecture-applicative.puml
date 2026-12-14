@@ -1,0 +1,74 @@
+﻿@startuml 06-architecture-applicative
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #F7FBFC
+  BorderColor #31ABC2
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #31ABC2
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #31ABC2
+}
+
+title Travail 1 - architecture applicative : interactions entre composants
+
+actor "Gestionnaire\ncartographie / trains / trajets" as Gest
+actor Usager
+
+rectangle "Poste client (navigateur)" as Client {
+  component "IHM Gestionnaires" as IHMG
+  component "IHM Usager" as IHMA
+}
+
+rectangle "Serveur applicatif" as Serveur {
+
+  rectangle "BibliothÃ¨que" as Lib {
+    component "Module cartographie\n(cartographie-lib)" as Carto
+  }
+
+  rectangle "Application Gestionnaire" as AppGest {
+    component "Module cartographie\n(services REST)" as ModCartoRest
+    component "Module trajets" as ModTrajets
+    component "Module trains" as ModTrains
+  }
+
+  rectangle "Application Usager" as AppUsager {
+    component "Module usager" as ModUsager
+  }
+}
+
+database "Base de donnÃ©es\nH2" as BDD
+
+Gest --> IHMG
+Usager --> IHMA
+
+IHMG -down-> AppGest : HTTP
+IHMA --> ModUsager : HTTP
+
+ModTrajets --> Carto : appel Java
+ModTrains --> Carto : appel Java
+ModUsager --> AppGest : REST / JSON
+
+AppGest --> BDD : JPA / Hibernate
+Carto ..> BDD : via l'application appelante
+
+note right of ModUsager
+  Seul lien entre les deux applications :
+  l'API REST dÃ©crite par la spÃ©cification
+  OpenAPI (travail 2).
+end note
+
+note bottom of Carto
+  La bibliothÃ¨que ne dÃ©pend ni de Spring
+  ni de la base : elle expose une API Java
+  pure (CartographieService).
+end note
+
+@enduml
+

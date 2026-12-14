@@ -1,0 +1,86 @@
+@startuml 01-modele-cartographie
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+
+title Travail 1 - cartographie-lib : modèle du domaine (composant « Modèle » du MVC)
+
+package "cartographie-lib : models\n(fr.cours.info.tp.ferroviaire.cartographie.models)" as models {
+
+  class Gare {
+    - id : Long
+    - nom : String
+    - nombreQuais : int
+    + getNom() : String
+    + setNom(nom : String) : void
+    + getNombreQuais() : int
+    + setNombreQuais(nombreQuais : int) : void
+  }
+
+  class Quai {
+    - numero : int
+  }
+
+  class CheminDeFer {
+    - id : Long
+    - distance : double
+    + getDistance() : double
+    + setDistance(distance : double) : void
+  }
+
+  class Voie {
+    - numero : int
+    - vitesseMax : int
+    - sens : Sens
+  }
+
+  enum Sens {
+    ALLER
+    RETOUR
+  }
+
+  class Aiguillage {
+    - numero : int
+  }
+
+  class Reseau {
+    - gares : List<Gare>
+    - cheminsDeFer : List<CheminDeFer>
+    + ajouterGare(gare : Gare) : void
+    + ajouterCheminDeFer(chemin : CheminDeFer) : void
+    + calculerDistance(depart : Gare, arrivee : Gare) : double
+    + cheminLePlusCourt(depart : Gare, arrivee : Gare) : List<CheminDeFer>
+  }
+}
+
+Gare "1" *-- "0..*" Quai : dispose de >
+Gare "1" -- "0..*" CheminDeFer : gareDepart
+Gare "1" -- "0..*" CheminDeFer : gareArrivee
+CheminDeFer "1" *-- "1..*" Voie : est composé de >
+Voie "1" -- "0..*" Aiguillage : se termine par >
+Aiguillage "1" -- "2" Voie : relie >
+Voie --> Sens : sens de circulation
+Reseau o-- "*" Gare
+Reseau o-- "*" CheminDeFer
+
+note bottom of Gare
+  Une gare porte un nom et un nombre de quais.
+  Le nombre de quais est un compteur ; le détail
+  (numéro de quai) est porté par l'entité Quai.
+end note
+
+note bottom of CheminDeFer
+  Relie deux gares. Deux gares peuvent être reliées
+  par un chemin de fer unique ou par une succession
+  de chemins de fer ayant chacun leur distance.
+end note
+
+note bottom of Voie
+  Rails sur lesquels circulent les trains dans un
+  seul sens, à une vitesse maximale donnée.
+  Les aiguillages permettent de changer de voie.
+end note
+
+@enduml

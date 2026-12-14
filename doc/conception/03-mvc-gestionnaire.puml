@@ -1,0 +1,113 @@
+@startuml 03-mvc-gestionnaire
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+skinparam componentStyle rectangle
+
+title Travail 1 - application Gestionnaire : composants MVC
+
+package "Navigateur" {
+  class "Vues Thymeleaf" as Vues <<template>> {
+    ihm_train.html
+    ihm_gare.html
+    ihm_trajet.html
+  }
+}
+
+package "Application Gestionnaire (serveur)" {
+
+  package "ihm (Vue)" {
+    class TrainViewController <<Controller>>
+    class GareViewController <<Controller>>
+    class TrajetViewController <<Controller>>
+  }
+
+  package "rest (Contrôleur)" {
+    interface TrainApi <<généré OpenAPI>>
+    interface TrajetsApi <<généré OpenAPI>>
+    interface GaresApi <<généré OpenAPI>>
+    class TrainController <<RestController>>
+    class TrajetController <<RestController>>
+    class ReservationController <<RestController>>
+  }
+
+  package "services" {
+    class TrainService <<Service>>
+    class TrajetService <<Service>>
+    class ReservationService <<Service>>
+  }
+
+  package "bdd.repositories" {
+    interface TrainRepository <<Repository>>
+    interface GareRepository <<Repository>>
+    interface TrajetRepository <<Repository>>
+    interface ReservationRepository <<Repository>>
+  }
+
+  package "bdd.models" {
+    class TrainDAO <<Entity>>
+    class WagonDAO <<Entity>>
+    class GareDAO <<Entity>>
+    class TrajetDAO <<Entity>>
+    class ArretDAO <<Entity>>
+    class ReservationDAO <<Entity>>
+  }
+
+  class App <<SpringBootApplication>>
+  class AppConfig <<Configuration>>
+}
+
+package "Bibliothèque cartographie-lib" {
+  interface CartographieService
+  class Gare
+}
+
+class "H2 (ferroviairedb)" as H2 <<database>>
+
+Vues --> TrainViewController : requête HTTP
+TrainViewController --> TrainService : rechercher(matricule)
+TrainViewController ..> Vues : modèle + vue
+
+TrainController ..|> TrainApi
+TrajetController ..|> TrajetsApi
+TrainController --> TrainService
+TrajetController --> TrajetService
+TrajetController --> CartographieService : calcul des distances
+ReservationController --> ReservationService
+
+TrainService --> TrainRepository
+TrajetService --> TrajetRepository
+TrajetService --> CartographieService
+ReservationService --> ReservationRepository
+ReservationService --> TrajetService
+
+TrainRepository --> TrainDAO
+TrajetRepository --> TrajetDAO
+ReservationRepository --> ReservationDAO
+
+TrainDAO --> WagonDAO
+TrajetDAO --> ArretDAO
+
+TrainDAO --> H2
+GareRepository --> GareDAO
+GareDAO --> H2
+
+App ..> TrainController : scan des composants
+AppConfig ..> Vues : résolution Thymeleaf
+
+note right of TrainController
+  @RestController
+  @GetMapping(TrainApi.PATH_CONSULTER_TRAIN)
+  consulterTrain(@RequestParam String matricule)
+end note
+
+note bottom of TrainService
+  @Service
+  TrainService(TrainRepository repository)
+  creer(matricule) : Train
+  rechercher(matricule) : Train
+end note
+
+@enduml

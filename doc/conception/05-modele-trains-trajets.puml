@@ -1,0 +1,117 @@
+@startuml 05-modele-trains-trajets
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+
+title Travail 1 - modèle du domaine : trains, trajets et réservations
+
+package "Cartographie (rappel)" {
+  class Gare
+  class "CheminDeFer" as CheminDeFer
+}
+
+package "Parc de trains" {
+
+  class Train {
+    - matricule : String
+    - type : TypeTrain
+    - vitesseMax : int
+    + getMatricule() : String
+    + getType() : TypeTrain
+    + getWagons() : List<Wagon>
+  }
+
+  enum TypeTrain {
+    TER
+    TGV
+  }
+
+  class Wagon {
+    - numero : int
+    + getPlaces() : List<Place>
+  }
+
+  class Place {
+    - numero : int
+    - position : PositionPlace
+  }
+
+  enum PositionPlace {
+    FENETRE
+    COULOIR
+  }
+}
+
+package "Trajets" {
+
+  class Trajet {
+    - id : Long
+    - heureDepart : LocalDateTime
+    - duree : int
+    - distance : double
+    + calculerDuree() : int
+  }
+
+  class Arret {
+    - quai : int
+    - heurePassage : LocalDateTime
+  }
+}
+
+package "Usagers" {
+
+  class Usager {
+    - id : Long
+    - nom : String
+    - prenom : String
+    - email : String
+  }
+
+  class Reservation {
+    - id : Long
+    - heureDepart : LocalDateTime
+    - statut : StatutReservation
+  }
+
+  enum StatutReservation {
+    CONFIRMEE
+    ANNULEE
+  }
+}
+
+Train "1" *-- "0..*" Wagon : est composé de >
+Wagon "1" *-- "0..*" Place : contient >
+Place --> PositionPlace
+Train --> TypeTrain : est de type
+
+Trajet "1" -- "1" Train : est assuré par
+Trajet "1" *-- "0..*" Arret : passe par >
+Arret --> Gare : dans la gare
+Trajet ..> CheminDeFer : emprunte
+
+Usager "1" -- "0..*" Reservation : effectue >
+Reservation "*" --> "1" Trajet : porte sur
+Reservation --> Gare : départ / arrivée
+Reservation --> Place : occupe
+Reservation --> StatutReservation
+
+note bottom of Trajet
+  La gare de départ et la gare d'arrivée d'un
+  trajet sont son premier et son dernier arrêt.
+  duree est calculée à partir de la distance du
+  trajet et de la vitesse maximale retenue
+  (min des vitessesMax des voies empruntées et
+  de la vitesseMax du train).
+end note
+
+note bottom of Reservation
+  Un usager réserve une place sur une portion
+  du trajet (gare de départ et gare d'arrivée
+  distinctes du trajet complet). Deux usagers
+  peuvent donc se retrouver dans le même train
+  sur une section commune (scénario 4).
+end note
+
+@enduml
